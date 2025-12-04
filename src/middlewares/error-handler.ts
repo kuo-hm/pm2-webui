@@ -1,12 +1,9 @@
-/**
- * Global error handling middleware for Koa
- * Catches all errors and provides consistent error responses
- */
-const errorHandler = async (ctx, next) => {
+import { Context, Next } from 'koa';
+
+const errorHandler = async (ctx: Context, next: Next): Promise<void> => {
     try {
         await next();
-    } catch (err) {
-        // Log error details
+    } catch (err: any) {
         console.error('Error occurred:', {
             message: err.message,
             stack: err.stack,
@@ -16,14 +13,11 @@ const errorHandler = async (ctx, next) => {
             timestamp: new Date().toISOString()
         });
 
-        // Set status code
         ctx.status = err.status || err.statusCode || 500;
 
-        // Determine if this is an API request
         const isApiRequest = ctx.path.startsWith('/api/');
 
         if (isApiRequest) {
-            // API error response
             ctx.body = {
                 error: {
                     message: ctx.status === 500 ? 'Internal server error' : err.message,
@@ -31,11 +25,9 @@ const errorHandler = async (ctx, next) => {
                 }
             };
         } else {
-            // For HTML requests, redirect to error page or login
             if (ctx.status === 401 || ctx.status === 403) {
                 ctx.redirect('/login');
             } else {
-                // Render error page or show generic error
                 ctx.body = `
                     <html>
                         <head><title>Error ${ctx.status}</title></head>
@@ -49,9 +41,9 @@ const errorHandler = async (ctx, next) => {
             }
         }
 
-        // Emit error event for potential logging services
         ctx.app.emit('error', err, ctx);
     }
 };
 
 export default errorHandler;
+

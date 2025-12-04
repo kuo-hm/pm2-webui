@@ -1,6 +1,6 @@
 import { execa } from 'execa';
 
-export const getCurrentGitBranch = async (cwd) => {
+export const getCurrentGitBranch = async (cwd: string): Promise<string | null> => {
     try {
         const { stdout } = await execa('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd });
         return stdout.trim();
@@ -9,7 +9,7 @@ export const getCurrentGitBranch = async (cwd) => {
     }
 };
 
-export const getCurrentGitCommit = async (cwd) => {
+export const getCurrentGitCommit = async (cwd: string): Promise<string | null> => {
     try {
         const { stdout } = await execa('git', ['rev-parse', '--short', 'HEAD'], { cwd });
         return stdout.trim();
@@ -17,3 +17,4 @@ export const getCurrentGitCommit = async (cwd) => {
         return null;
     }
 };
+

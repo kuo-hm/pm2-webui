@@ -1,19 +1,13 @@
 import path from 'path';
 import fs from 'fs-extra';
 
-/**
- * Validates that a file path is safe to read
- * Prevents directory traversal attacks and ensures file exists
- */
-function validateFilePath(filePath, allowedBasePath = null) {
+function validateFilePath(filePath: string, allowedBasePath: string | null = null): string {
     if (!filePath || typeof filePath !== 'string') {
         throw new Error('Invalid file path');
     }
 
-    // Resolve to absolute path to prevent directory traversal
     const resolvedPath = path.resolve(filePath);
 
-    // If an allowed base path is provided, ensure the file is within it
     if (allowedBasePath) {
         const resolvedBasePath = path.resolve(allowedBasePath);
         if (!resolvedPath.startsWith(resolvedBasePath)) {
@@ -21,12 +15,10 @@ function validateFilePath(filePath, allowedBasePath = null) {
         }
     }
 
-    // Check if file exists
     if (!fs.existsSync(resolvedPath)) {
         throw new Error('File does not exist');
     }
 
-    // Check if it's actually a file (not a directory)
     const stats = fs.statSync(resolvedPath);
     if (!stats.isFile()) {
         throw new Error('Path is not a file');
@@ -35,18 +27,13 @@ function validateFilePath(filePath, allowedBasePath = null) {
     return resolvedPath;
 }
 
-/**
- * Validates that a directory path is safe to access
- */
-function validateDirectoryPath(dirPath, allowedBasePath = null) {
+function validateDirectoryPath(dirPath: string, allowedBasePath: string | null = null): string {
     if (!dirPath || typeof dirPath !== 'string') {
         throw new Error('Invalid directory path');
     }
 
-    // Resolve to absolute path to prevent directory traversal
     const resolvedPath = path.resolve(dirPath);
 
-    // If an allowed base path is provided, ensure the directory is within it
     if (allowedBasePath) {
         const resolvedBasePath = path.resolve(allowedBasePath);
         if (!resolvedPath.startsWith(resolvedBasePath)) {
@@ -54,12 +41,10 @@ function validateDirectoryPath(dirPath, allowedBasePath = null) {
         }
     }
 
-    // Check if directory exists
     if (!fs.existsSync(resolvedPath)) {
         throw new Error('Directory does not exist');
     }
 
-    // Check if it's actually a directory
     const stats = fs.statSync(resolvedPath);
     if (!stats.isDirectory()) {
         throw new Error('Path is not a directory');
@@ -69,3 +54,4 @@ function validateDirectoryPath(dirPath, allowedBasePath = null) {
 }
 
 export { validateFilePath, validateDirectoryPath };
+

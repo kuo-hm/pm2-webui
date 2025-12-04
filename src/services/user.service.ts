@@ -7,14 +7,19 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const USERS_FILE = path.join(__dirname, '../config/users.json');
 
-/**
- * User roles: admin, viewer
- * - admin: full access to all PM2 operations
- * - viewer: read-only access (can view apps and logs, cannot restart/stop/reload)
- */
+interface User {
+    username: string;
+    password: string;
+    role: 'admin' | 'viewer';
+    createdAt: string;
+    updatedAt?: string;
+}
 
-// Ensure users file exists
-async function ensureUsersFile() {
+interface UserData {
+    users: User[];
+}
+
+async function ensureUsersFile(): Promise<void> {
     try {
         await fs.ensureFile(USERS_FILE);
         const content = await fs.readFile(USERS_FILE, 'utf-8');
@@ -26,21 +31,18 @@ async function ensureUsersFile() {
     }
 }
 
-// Get all users
-async function getUsers() {
+async function getUsers(): Promise<User[]> {
     await ensureUsersFile();
-    const data = await fs.readJson(USERS_FILE);
+    const data: UserData = await fs.readJson(USERS_FILE);
     return data.users || [];
 }
 
-// Get user by username
-async function getUserByUsername(username) {
+async function getUserByUsername(username: string): Promise<User | undefined> {
     const users = await getUsers();
     return users.find(u => u.username === username);
 }
 
-// Create new user
-async function createUser(username, password, role = 'viewer') {
+async function createUser(username: string, password: string, role: 'admin' | 'viewer' = 'viewer'): Promise<{ username: string; role: string; createdAt: string }> {
     if (!username || !password) {
         throw new Error('Username and password are required');
     }
@@ -51,12 +53,11 @@ async function createUser(username, password, role = 'viewer') {
 
     const users = await getUsers();
 
-    // Check if user already exists
     if (users.find(u => u.username === username)) {
         throw new Error('User already exists');
     }
 
-    const newUser = {
+    const newUser: User = {
         username,
         password: hashPasswordSync(password),
         role,
@@ -69,8 +70,7 @@ async function createUser(username, password, role = 'viewer') {
     return { username, role, createdAt: newUser.createdAt };
 }
 
-// Validate user credentials
-async function validateUser(username, password) {
+async function validateUser(username: string, password: string): Promise<{ username: string; role: string }> {
     const user = await getUserByUsername(username);
 
     if (!user) {
@@ -86,8 +86,7 @@ async function validateUser(username, password) {
     return { username: user.username, role: user.role };
 }
 
-// Update user password
-async function updateUserPassword(username, newPassword) {
+async function updateUserPassword(username: string, newPassword: string): Promise<boolean> {
     const users = await getUsers();
     const userIndex = users.findIndex(u => u.username === username);
 
@@ -102,8 +101,7 @@ async function updateUserPassword(username, newPassword) {
     return true;
 }
 
-// Delete user
-async function deleteUser(username) {
+async function deleteUser(username: string): Promise<boolean> {
     const users = await getUsers();
     const filteredUsers = users.filter(u => u.username !== username);
 
@@ -115,13 +113,11 @@ async function deleteUser(username) {
     return true;
 }
 
-// Migrate from old admin user system
-async function migrateAdminUser(username, hashedPassword) {
+async function migrateAdminUser(username: string, hashedPassword: string): Promise<void> {
     const users = await getUsers();
 
-    // Check if admin already exists
     if (!users.find(u => u.username === username)) {
-        const adminUser = {
+        const adminUser: User = {
             username,
             password: hashedPassword,
             role: 'admin',
@@ -141,3 +137,4 @@ export {
     deleteUser,
     migrateAdminUser
 };
+

@@ -1,9 +1,27 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-const config = {
+interface Config {
+    HOST: string;
+    PORT: number;
+    APP_DIR: string;
+    APP_SESSION_SECRET: string | null;
+    APP_USERNAME: string | null;
+    APP_PASSWORD: string | null;
+    SHOW_GIT_INFO: boolean | string;
+    SHOW_ENV_FILE: boolean | string;
+    HTTPS_ENABLED: boolean;
+    HTTPS_KEY_PATH: string | null;
+    HTTPS_CERT_PATH: string | null;
+    DEFAULTS: {
+        LINES_PER_REQUEST: number;
+        BCRYPT_HASH_ROUNDS: number;
+    };
+}
+
+const config: Config = {
     HOST: process.env.HOST || '127.0.0.1',
-    PORT: process.env.PORT || 4343,
+    PORT: process.env.PORT ? parseInt(process.env.PORT, 10) : 4343,
     APP_DIR: process.cwd(),
     APP_SESSION_SECRET: process.env.APP_SESSION_SECRET || null,
     APP_USERNAME: process.env.APP_USERNAME || null,
@@ -20,3 +38,4 @@ const config = {
 };
 
 export default config;
+
